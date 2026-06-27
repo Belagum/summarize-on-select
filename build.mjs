@@ -29,6 +29,9 @@ const staticFiles = [
   ['src/options/options.css', 'options.css'],
   ['src/popup/popup.html', 'popup.html'],
   ['src/popup/popup.css', 'popup.css'],
+  // Chrome manifest so dist/ is directly loadable via "Load unpacked" for dev.
+  // Packaging overwrites this per target when building the zips.
+  ['manifest.chrome.json', 'manifest.json'],
 ];
 
 async function copyStatic() {
