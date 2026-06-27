@@ -8,7 +8,7 @@
 //  - the trailing usage chunk has choices: []
 
 import type { NormalizedDelta } from '../types';
-import { SosError, extractProviderMessage } from '../../shared/errors';
+import { SosError, classifyHttp, extractProviderMessage } from '../../shared/errors';
 import { readSSE } from './sse';
 
 function* fromContentArray(parts: unknown[]): Generator<NormalizedDelta> {
@@ -41,7 +41,7 @@ export async function* parseOpenAISSE(
       continue;
     }
     let json: {
-      error?: unknown;
+      error?: { code?: number; status?: number; message?: string };
       choices?: { delta?: { content?: unknown; reasoning_content?: unknown; reasoning?: unknown } }[];
     };
     try {
@@ -50,6 +50,9 @@ export async function* parseOpenAISSE(
       continue;
     }
     if (json.error) {
+      // Some providers (e.g. OpenRouter) return HTTP 200 then an in-stream error.
+      const status = json.error.code ?? json.error.status;
+      if (typeof status === 'number') throw classifyHttp(status, JSON.stringify(json));
       throw new SosError('bad_request', extractProviderMessage(JSON.stringify(json)));
     }
     const delta = json.choices?.[0]?.delta;

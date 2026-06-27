@@ -29,7 +29,8 @@ export async function* readSSE(res: Response, signal: AbortSignal): AsyncGenerat
       if (signal.aborted) break;
       const { value, done } = await reader.read();
       if (done) break;
-      buffer += decoder.decode(value, { stream: true });
+      // Normalize CRLF so \r\n\r\n event boundaries are found by the \n\n split.
+      buffer = (buffer + decoder.decode(value, { stream: true })).replace(/\r\n/g, '\n');
       let idx: number;
       while ((idx = buffer.indexOf('\n\n')) >= 0) {
         const block = buffer.slice(0, idx);
