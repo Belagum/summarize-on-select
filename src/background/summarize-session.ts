@@ -58,6 +58,9 @@ export function registerSessions(): void {
 
         const cfg = await getProviderConfig(msg.providerId);
         if (!cfg.apiKey) throw new SosError('no_key');
+        if (msg.providerId === 'custom' && !cfg.baseUrl?.trim()) {
+          throw new SosError('bad_request', 'Set a base URL for the custom provider in settings.');
+        }
         if (!(await hasPermission(originsFor(msg.providerId, cfg)))) {
           throw new SosError('no_permission');
         }
