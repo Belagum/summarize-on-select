@@ -4,7 +4,7 @@
 import { t } from '../../shared/i18n';
 import type { ErrorCode } from '../../shared/messages';
 import { OVERLAY_CSS, applyStyles } from './styles';
-import { placeCard } from './position';
+import { placeCard, shouldPlaceAbove } from './position';
 import { renderMarkdown } from './markdown';
 
 export interface OverlayCallbacks {
@@ -48,6 +48,7 @@ export class OverlayCard {
   private reasoning = '';
   private debug = '';
   private workingShown = false;
+  private placeAbove = false;
   private rafPending = false;
   private cb: OverlayCallbacks;
 
@@ -106,6 +107,7 @@ export class OverlayCard {
 
   mount(rect: DOMRect | null): void {
     this.rect = rect;
+    if (rect) this.placeAbove = shouldPlaceAbove(rect, Math.min(window.innerHeight * 0.6, 560));
     document.addEventListener('keydown', this.onKeydown, true);
     window.addEventListener('resize', this.onResize, true);
     window.addEventListener('mousedown', this.onDocMouseDown, true);
@@ -139,7 +141,11 @@ export class OverlayCard {
   appendText(value: string): void {
     this.restoreLoading();
     this.text += value;
-    renderMarkdown(this.el.body as HTMLElement, this.text);
+    const body = this.el.body as HTMLElement;
+    const atBottom = body.scrollHeight - body.scrollTop - body.clientHeight < 24;
+    const prev = body.scrollTop;
+    renderMarkdown(body, this.text);
+    body.scrollTop = atBottom ? body.scrollHeight : prev;
     this.scheduleReposition();
   }
 
@@ -228,7 +234,7 @@ export class OverlayCard {
   }
 
   private reposition(): void {
-    placeCard(this.host, this.el.card as HTMLElement, this.rect);
+    placeCard(this.host, this.el.card as HTMLElement, this.rect, this.rect ? this.placeAbove : undefined);
   }
 
   private onResize(): void {
@@ -236,10 +242,8 @@ export class OverlayCard {
   }
 
   private onKeydown(e: KeyboardEvent): void {
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      this.cb.onClose();
-    }
+    // Don't stopPropagation: let the host page also react to Esc.
+    if (e.key === 'Escape') this.cb.onClose();
   }
 
   private onDocMouseDown(e: MouseEvent): void {
