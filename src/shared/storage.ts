@@ -89,8 +89,11 @@ export async function saveProviderConfig(id: ProviderId, cfg: ProviderConfig): P
 
 /** One-time migration from the v1 flat OpenAI-only schema. */
 export async function migrate(): Promise<void> {
-  const current = await getSettings();
-  if (current.schemaVersion >= 2) return;
+  // Read the RAW stored object — getSettings() always defaults schemaVersion to 2,
+  // which would make the v1 (no `settings` key) case look already-migrated.
+  const raw = ((await browser.storage.sync.get('settings')) as { settings?: Partial<Settings> })
+    .settings;
+  if (raw && (raw.schemaVersion ?? 0) >= 2) return;
 
   const legacy = (await browser.storage.sync.get({
     openai_api_key: '',
