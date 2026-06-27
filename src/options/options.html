@@ -1,73 +1,124 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- Copyright 2025 Vova Orig -->
- 
+<!-- Copyright 2026 Vova Orig -->
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8" />
-  <title>Настройки Summarize On Select</title>
-  <link rel="stylesheet" href="options.css" />
-</head>
-<body>
-  <div class="container">
-    <h1>Summarize On Select — настройки</h1>
-    <p class="description">Сюда безопасно сохраняется ваш OpenAI API key (<code>chrome.storage</code>).</p>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Summarize On Select — Settings</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1 data-i18n="op_title"></h1>
 
-    <div class="form-group">
-      <label for="apiKey">OpenAI API Key</label>
-      <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" />
-      <p class="hint">
-        Получите ключ на <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>
-      </p>
+      <div class="card">
+        <div class="grid2">
+          <div class="field">
+            <label for="provider" data-i18n="op_provider"></label>
+            <select id="provider"></select>
+          </div>
+          <div class="field">
+            <label for="model" data-i18n="op_model"></label>
+            <select id="model"></select>
+          </div>
+        </div>
+
+        <div class="field" id="customModelRow" hidden>
+          <label for="customModel" data-i18n="op_custom_model"></label>
+          <input id="customModel" type="text" placeholder="model-id" autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="apiKey" data-i18n="op_api_key"></label>
+          <input id="apiKey" type="password" autocomplete="off" />
+          <p class="hint"><a id="keyLink" href="#" target="_blank" rel="noopener"></a></p>
+        </div>
+
+        <div class="field" id="baseUrlRow" hidden>
+          <label for="baseUrl" data-i18n="op_base_url"></label>
+          <input id="baseUrl" type="text" placeholder="https://host/v1" autocomplete="off" />
+        </div>
+
+        <details class="adv">
+          <summary data-i18n="op_advanced"></summary>
+          <div class="grid2">
+            <div class="field">
+              <label for="temperature" data-i18n="op_temperature"></label>
+              <input id="temperature" type="number" min="0" max="2" step="0.1" placeholder="0.3" />
+            </div>
+            <div class="field">
+              <label for="maxTokens" data-i18n="op_max_tokens"></label>
+              <input id="maxTokens" type="number" min="1" step="64" />
+            </div>
+          </div>
+          <div class="field" id="effortRow" hidden>
+            <label for="effort" data-i18n="op_reasoning_effort"></label>
+            <select id="effort"></select>
+          </div>
+          <div class="field cbrow" id="isReasoningRow" hidden>
+            <label><input id="isReasoning" type="checkbox" /> <span data-i18n="op_is_reasoning"></span></label>
+          </div>
+          <div class="field cbrow" id="emitsReasoningRow" hidden>
+            <label><input id="emitsReasoning" type="checkbox" /> <span data-i18n="op_emits_reasoning"></span></label>
+          </div>
+          <div class="field" id="extraBodyRow" hidden>
+            <label for="extraBody" data-i18n="op_extra_body"></label>
+            <textarea id="extraBody" rows="3" placeholder="{}"></textarea>
+          </div>
+        </details>
+
+        <div class="actions">
+          <button id="save" class="btn primary" data-i18n="op_connect"></button>
+          <span id="status"></span>
+        </div>
+        <p class="warning" data-i18n="op_key_local_warning"></p>
+      </div>
+
+      <div class="card">
+        <div class="grid2">
+          <div class="field">
+            <label for="summaryLanguage" data-i18n="op_summary_language"></label>
+            <select id="summaryLanguage">
+              <option value="auto" data-i18n="op_lang_auto"></option>
+              <option value="english" data-i18n="op_lang_en"></option>
+              <option value="russian" data-i18n="op_lang_ru"></option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="compression" data-i18n="op_compression"></label>
+            <select id="compression">
+              <option value="weak" data-i18n="op_comp_weak"></option>
+              <option value="medium" data-i18n="op_comp_medium"></option>
+              <option value="strong" data-i18n="op_comp_strong"></option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="theme" data-i18n="op_theme"></label>
+            <select id="theme">
+              <option value="auto" data-i18n="op_theme_auto"></option>
+              <option value="light" data-i18n="op_theme_light"></option>
+              <option value="dark" data-i18n="op_theme_dark"></option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="uiLanguage" data-i18n="op_ui_language"></label>
+            <select id="uiLanguage">
+              <option value="auto" data-i18n="op_ui_auto"></option>
+              <option value="en">English</option>
+              <option value="ru">Русский</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="op_triggers"></label>
+          <label class="cbrow"><input id="trHotkey" type="checkbox" /> <span data-i18n="op_trigger_hotkey"></span></label>
+          <label class="cbrow"><input id="trButton" type="checkbox" /> <span data-i18n="op_trigger_button"></span></label>
+          <label class="cbrow"><input id="trMenu" type="checkbox" /> <span data-i18n="op_trigger_menu"></span></label>
+          <button id="editShortcut" class="btn" data-i18n="op_edit_shortcut"></button>
+        </div>
+      </div>
     </div>
-
-    <div class="form-group">
-      <label for="model">Модель</label>
-      <input id="model" type="text" value="gpt-4o-mini" />
-      <p class="hint">
-        Рекомендуемые: gpt-4o-mini (быстрее и дешевле), gpt-4o (точнее)
-      </p>
-    </div>
-
-    <div class="form-group">
-      <label for="language">Язык для ответов</label>
-      <select id="language">
-        <option value="auto">Автоматически (язык исходного текста)</option>
-        <option value="russian">Русский</option>
-        <option value="english">English</option>
-        <option value="chinese">中文 (Китайский)</option>
-      </select>
-      <p class="hint">
-        Выберите язык, на котором AI будет отвечать. "Автоматически" — AI определит язык текста сам.
-      </p>
-    </div>
-
-    <div class="actions">
-      <button id="save" class="btn-primary">Сохранить</button>
-      <span id="status"></span>
-    </div>
-
-    <div class="info">
-      <h3>Как использовать</h3>
-      <ul>
-        <li>Выделите текст на любой странице</li>
-        <li>Нажмите <kbd>Alt+N</kbd> (или свою горячую клавишу)</li>
-        <li>Краткая сводка откроется в отдельном окне</li>
-      </ul>
-
-      <h3>Настройка горячих клавиш</h3>
-      <p>
-        Хотите изменить комбинацию клавиш для сокращения текста?
-      </p>
-      <button id="openShortcuts" class="btn-secondary">Изменить горячую клавишу</button>
-      
-      <p class="warning">
-        ⚠️ Ключ хранится локально в браузере. Не используйте корпоративные секреты на чужих машинах.
-      </p>
-    </div>
-  </div>
-
-  <script src="options.js"></script>
-</body>
+    <script src="options.js"></script>
+  </body>
 </html>
-
