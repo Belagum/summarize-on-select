@@ -47,6 +47,7 @@ export class OverlayCard {
   private text = '';
   private reasoning = '';
   private debug = '';
+  private workingShown = false;
   private rafPending = false;
   private cb: OverlayCallbacks;
 
@@ -101,13 +102,13 @@ export class OverlayCard {
     this.onKeydown = this.onKeydown.bind(this);
     this.onResize = this.onResize.bind(this);
     this.onDocMouseDown = this.onDocMouseDown.bind(this);
-    document.addEventListener('keydown', this.onKeydown, true);
-    window.addEventListener('resize', this.onResize, true);
-    window.addEventListener('mousedown', this.onDocMouseDown, true);
   }
 
   mount(rect: DOMRect | null): void {
     this.rect = rect;
+    document.addEventListener('keydown', this.onKeydown, true);
+    window.addEventListener('resize', this.onResize, true);
+    window.addEventListener('mousedown', this.onDocMouseDown, true);
     (document.fullscreenElement ?? document.documentElement).appendChild(this.host);
     this.setLoading(true);
     this.reposition();
@@ -128,13 +129,22 @@ export class OverlayCard {
     this.el.source!.hidden = false;
   }
 
+  private restoreLoading(): void {
+    if (this.workingShown) {
+      this.workingShown = false;
+      this.setLoading(true);
+    }
+  }
+
   appendText(value: string): void {
+    this.restoreLoading();
     this.text += value;
     renderMarkdown(this.el.body as HTMLElement, this.text);
     this.scheduleReposition();
   }
 
   appendReasoning(value: string): void {
+    this.restoreLoading();
     this.reasoning += value;
     this.el.reasonBody!.textContent = this.reasoning;
     this.el.reason!.hidden = false;
@@ -146,6 +156,7 @@ export class OverlayCard {
   }
 
   working(): void {
+    this.workingShown = true;
     this.el.status!.textContent = t('ov_working');
   }
 

@@ -36,6 +36,7 @@ export class PortClient {
   private lastActivity = 0;
   private timer: ReturnType<typeof setInterval> | null = null;
   private ticks = 0;
+  private workingFired = false;
   private h: PortHandlers;
 
   constructor(h: PortHandlers) {
@@ -62,6 +63,7 @@ export class PortClient {
     const port = this.ensure();
     this.currentReqId = String(++this.seq);
     this.active = true;
+    this.workingFired = false;
     this.lastActivity = Date.now();
     this.startTimer();
     const msg: StartMsg = { t: 'start', reqId: this.currentReqId, ...payload };
@@ -129,7 +131,10 @@ export class PortClient {
     this.timer = setInterval(() => {
       if (!this.active) return;
       this.ticks++;
-      if (Date.now() - this.lastActivity > WORKING_MS) this.h.onWorking();
+      if (!this.workingFired && Date.now() - this.lastActivity > WORKING_MS) {
+        this.workingFired = true;
+        this.h.onWorking();
+      }
       if (this.ticks % PING_EVERY === 0 && this.port) {
         try {
           this.port.postMessage({ t: 'ping' });
