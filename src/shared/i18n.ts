@@ -34,6 +34,7 @@ const EN = {
   err_aborted: 'Cancelled.',
   err_unknown: 'Something went wrong.',
   // popup
+  cm_summarize: 'Summarize selection',
   pp_settings: 'Settings',
   pp_shortcuts: 'Keyboard shortcuts',
   pp_hint: 'Select text and press',
@@ -104,6 +105,7 @@ const RU: Record<StringKey, string> = {
   err_empty: 'Пустой ответ модели.',
   err_aborted: 'Отменено.',
   err_unknown: 'Что-то пошло не так.',
+  cm_summarize: 'Суммировать выделение',
   pp_settings: 'Настройки',
   pp_shortcuts: 'Горячие клавиши',
   pp_hint: 'Выделите текст и нажмите',
