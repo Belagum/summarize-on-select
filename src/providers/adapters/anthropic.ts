@@ -29,7 +29,10 @@ export const anthropicAdapter: ProviderAdapter = {
     if (caps.supportsTemperature && typeof req.temperature === 'number') {
       body.temperature = req.temperature;
     }
-    if (caps.extraBody) Object.assign(body, caps.extraBody);
+    if (caps.extraBody) {
+      const { stream: _s, messages: _m, model: _mo, system: _sy, ...safe } = caps.extraBody;
+      Object.assign(body, safe);
+    }
 
     return {
       url: `${(cfg.baseUrl?.trim() || BASE).replace(/\/+$/, '')}/v1/messages`,

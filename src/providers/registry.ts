@@ -327,7 +327,7 @@ function synthesizeCustomSpec(providerId: ProviderId, ov: ModelOverride): ModelS
         : undefined,
       streamingStyle,
       streamRequired: false,
-      includeUsage: streamingStyle === 'openai_sse',
+      includeUsage: false, // custom/local endpoints may reject unknown stream_options
       extraBody: ov.extraBody,
     },
   };

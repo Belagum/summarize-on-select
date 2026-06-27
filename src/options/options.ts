@@ -17,6 +17,7 @@ import { CUSTOM_MODEL_ID } from '../providers/types';
 import type { ProviderId, ModelOverride, ResponseLanguage, Compression } from '../providers/types';
 import type { UiLanguage } from '../shared/i18n';
 import type { Theme } from '../shared/theme';
+import { isSecureCustomUrl } from '../background/permissions';
 import { requestOrigins } from './permission-ui';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -162,7 +163,9 @@ function readOverride(): ModelOverride | null {
     ov.emitsReasoningContent = els.emitsReasoning.checked;
     if (els.extraBody.value.trim()) {
       try {
-        ov.extraBody = JSON.parse(els.extraBody.value);
+        const parsed = JSON.parse(els.extraBody.value);
+        if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) return null;
+        ov.extraBody = parsed as Record<string, unknown>;
       } catch {
         return null;
       }
@@ -195,21 +198,23 @@ async function onSave(): Promise<void> {
     return;
   }
 
-  // Request host permission inside the gesture, before any await.
   let origins = meta.origins;
-  if (meta.needsBaseUrl && baseUrl) {
-    try {
-      const u = new URL(baseUrl);
-      origins = [`${u.protocol}//${u.host}/*`];
-    } catch {
-      origins = [];
+  if (meta.needsBaseUrl) {
+    if (!baseUrl || !isSecureCustomUrl(baseUrl)) {
+      flashStatus(t('op_save_error') + ': URL (https/localhost)', false);
+      return;
     }
+    const u = new URL(baseUrl);
+    origins = [`${u.protocol}//${u.host}/*`];
   }
+  // Request host permission inside the gesture, before any await.
   const granted = await requestOrigins(origins);
 
   await saveProviderConfig(providerId, { apiKey: els.apiKey.value.trim(), baseUrl });
   const key = overrideKey(providerId, els.model.value);
-  const overrides = { ...settings.overrides, [key]: override };
+  const overrides = { ...settings.overrides };
+  if (Object.keys(override).length === 0) delete overrides[key];
+  else overrides[key] = override;
   settings = await saveSettings({
     activeProviderId: providerId,
     activeModelId: els.model.value,
