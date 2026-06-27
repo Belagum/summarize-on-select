@@ -53,7 +53,9 @@ export function createOpenAICompatibleAdapter(opts: OpenAICompatOptions): Provid
         body.stream_options = { include_usage: true };
       }
       if (caps.extraBody) {
-        Object.assign(body, caps.extraBody);
+        // User-supplied extraBody must not clobber the core request shape.
+        const { stream: _s, messages: _m, model: _mo, ...safe } = caps.extraBody;
+        Object.assign(body, safe);
       }
 
       return {
