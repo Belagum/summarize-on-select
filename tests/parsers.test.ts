@@ -45,6 +45,21 @@ describe('openai sse', () => {
     expect(out.text).toBe('Hello!');
     expect(out.reasoning).toBe('think');
   });
+
+  it('handles CRLF-framed streams', async () => {
+    const body =
+      'data: {"choices":[{"delta":{"content":"X"}}]}\r\n\r\ndata: [DONE]\r\n\r\n';
+    const res = new Response(
+      new ReadableStream<Uint8Array>({
+        start(c) {
+          c.enqueue(new TextEncoder().encode(body));
+          c.close();
+        },
+      }),
+    );
+    const out = await collect(parseOpenAISSE(res, signal));
+    expect(out.text).toBe('X');
+  });
 });
 
 describe('anthropic sse', () => {

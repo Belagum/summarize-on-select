@@ -13,7 +13,11 @@ export async function* parseGeminiSSE(
     if (!data) continue;
     let json: {
       error?: unknown;
-      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
+      promptFeedback?: { blockReason?: string };
+      candidates?: {
+        finishReason?: string;
+        content?: { parts?: { text?: string; thought?: boolean }[] };
+      }[];
     };
     try {
       json = JSON.parse(data);
@@ -24,11 +28,18 @@ export async function* parseGeminiSSE(
       throw new SosError('bad_request', extractProviderMessage(JSON.stringify(json)));
     }
     const parts = json.candidates?.[0]?.content?.parts;
-    if (!Array.isArray(parts)) continue;
-    for (const part of parts) {
-      if (typeof part.text === 'string' && part.text) {
-        yield { kind: part.thought ? 'reasoning' : 'text', value: part.text };
+    if (Array.isArray(parts)) {
+      for (const part of parts) {
+        if (typeof part.text === 'string' && part.text) {
+          yield { kind: part.thought ? 'reasoning' : 'text', value: part.text };
+        }
       }
+    }
+    const block = json.promptFeedback?.blockReason;
+    if (block) throw new SosError('bad_request', `Gemini blocked the prompt: ${block}`);
+    const finish = json.candidates?.[0]?.finishReason;
+    if (finish && finish !== 'STOP' && finish !== 'MAX_TOKENS') {
+      throw new SosError('bad_request', `Gemini stopped: ${finish}`);
     }
   }
 }

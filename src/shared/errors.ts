@@ -50,9 +50,9 @@ export function normalizeError(e: unknown): { code: ErrorCode; message: string }
   if (e instanceof DOMException && e.name === 'AbortError') {
     return { code: 'aborted', message: 'Aborted.' };
   }
-  if (e instanceof TypeError) {
-    // fetch() throws TypeError on network/CORS failure.
-    return { code: 'cors_blocked', message: e.message || 'Network or CORS error.' };
+  if (e instanceof TypeError && /fetch|network|load failed/i.test(e.message)) {
+    // fetch() throws TypeError on network/CORS failure (but NOT for parse-stage bugs).
+    return { code: 'cors_blocked', message: e.message };
   }
   const message = e instanceof Error ? e.message : String(e);
   return { code: 'unknown', message: message || 'Unknown error.' };
