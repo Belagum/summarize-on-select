@@ -3,8 +3,22 @@
 
 const MARGIN = 8;
 
-/** Position a fixed host so its card sits near `rect`, clamped to the viewport. */
-export function placeCard(host: HTMLElement, card: HTMLElement, rect: DOMRect | null): void {
+/** Decide once whether the card should sit above the selection (kept stable while streaming). */
+export function shouldPlaceAbove(rect: DOMRect, maxCardHeight: number): boolean {
+  const below = window.innerHeight - rect.bottom;
+  return below < Math.min(maxCardHeight, 260) && rect.top > below;
+}
+
+/**
+ * Position a fixed host so its card sits near `rect`, clamped to the viewport.
+ * `lockAbove` fixes the vertical side so a growing card doesn't flip mid-stream.
+ */
+export function placeCard(
+  host: HTMLElement,
+  card: HTMLElement,
+  rect: DOMRect | null,
+  lockAbove?: boolean,
+): void {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const cw = card.offsetWidth || 360;
@@ -18,11 +32,9 @@ export function placeCard(host: HTMLElement, card: HTMLElement, rect: DOMRect | 
     top = Math.max(MARGIN, (vh - ch) / 3);
   } else {
     left = rect.left;
-    top = rect.bottom + MARGIN;
-    if (top + ch > vh - MARGIN) {
-      const above = rect.top - ch - MARGIN;
-      top = above >= MARGIN ? above : Math.max(MARGIN, vh - ch - MARGIN);
-    }
+    const above =
+      lockAbove ?? (rect.bottom + MARGIN + ch > vh - MARGIN && rect.top - ch - MARGIN >= MARGIN);
+    top = above ? rect.top - ch - MARGIN : rect.bottom + MARGIN;
   }
 
   left = Math.min(Math.max(MARGIN, left), Math.max(MARGIN, vw - cw - MARGIN));
