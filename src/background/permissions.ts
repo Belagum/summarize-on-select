@@ -5,6 +5,26 @@ import { browser } from '../lib/polyfill';
 import type { ProviderId, ProviderConfig } from '../providers/types';
 import { getProviderMeta } from '../providers/registry';
 
+export function isLoopback(host: string): boolean {
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '::1' ||
+    host === '[::1]' ||
+    host.endsWith('.localhost')
+  );
+}
+
+/** A custom endpoint must be https, or http only on loopback. */
+export function isSecureCustomUrl(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' || (u.protocol === 'http:' && isLoopback(u.hostname));
+  } catch {
+    return false;
+  }
+}
+
 export function originsFor(providerId: ProviderId, cfg: ProviderConfig): string[] {
   if (providerId === 'custom') {
     const base = cfg.baseUrl?.trim();
