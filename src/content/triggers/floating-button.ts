@@ -35,8 +35,12 @@ export class FloatingButton {
     this.root.appendChild(this.wrap);
 
     const btn = this.wrap.querySelector('button')!;
-    // preventDefault on mousedown so the page selection is not collapsed before click.
-    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    // preventDefault on mousedown so the page selection is not collapsed before click;
+    // stopPropagation so the gesture cannot reach a freshly-mounted overlay's outside-click handler.
+    btn.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();

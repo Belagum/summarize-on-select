@@ -39,6 +39,7 @@ async function open(text: string, rect: DOMRect | null): Promise<void> {
     onRegenerate: () => {
       if (!session) return;
       overlay?.resetForRetry();
+      client?.abort();
       client?.start(session.payload);
     },
     onOpenSettings: () => browser.runtime.sendMessage({ t: 'open-options' } as RuntimeMsg),

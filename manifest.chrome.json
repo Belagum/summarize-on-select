@@ -3,7 +3,7 @@
   "name": "Summarize On Select",
   "version": "2.0.0",
   "description": "Select text and summarize it with any AI model (OpenAI, Claude, Gemini, DeepSeek, Qwen, Grok, Mistral, OpenRouter) in an in-page overlay.",
-  "permissions": ["storage", "activeTab", "scripting", "tabs", "contextMenus", "alarms"],
+  "permissions": ["storage", "activeTab", "scripting", "tabs", "contextMenus"],
   "optional_host_permissions": [
     "https://api.openai.com/*",
     "https://api.anthropic.com/*",
