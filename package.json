@@ -9,7 +9,7 @@
     "dev": "node build.mjs --watch",
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint \"src/**/*.ts\"",
+    "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,css,html}\"",
     "test": "vitest run",
     "test:watch": "vitest",

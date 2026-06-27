@@ -14,7 +14,8 @@
     "https://api.mistral.ai/*",
     "https://openrouter.ai/*",
     "https://*/*",
-    "http://*/*"
+    "http://localhost/*",
+    "http://127.0.0.1/*"
   ],
   "background": { "service_worker": "background.js" },
   "content_scripts": [
