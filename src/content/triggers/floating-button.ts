@@ -49,12 +49,15 @@ export class FloatingButton {
   }
 
   showAt(rect: DOMRect): void {
+    if (!this.host.isConnected) document.documentElement.appendChild(this.host);
     const margin = 6;
-    const left = Math.min(rect.right + margin, window.innerWidth - 90);
-    const top = Math.max(margin, rect.top - 4);
+    const w = this.wrap.offsetWidth || 64;
+    const rtl = document.dir === 'rtl';
+    let left = rtl ? rect.left - w - margin : rect.right + margin;
+    left = Math.min(Math.max(margin, left), window.innerWidth - w - margin);
+    const top = Math.min(Math.max(margin, rect.top - 4), window.innerHeight - 40);
     this.wrap.style.left = `${Math.round(left)}px`;
     this.wrap.style.top = `${Math.round(top)}px`;
-    if (!this.host.isConnected) document.documentElement.appendChild(this.host);
   }
 
   hide(): void {

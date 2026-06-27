@@ -14,7 +14,8 @@ function safeHref(url: string): string | null {
 }
 
 function renderInline(text: string, parent: Node): void {
-  const re = /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(_([^_]+)_)|(`([^`]+)`)|(\[([^\]]+)\]\(([^)]+)\))/g;
+  const re =
+    /(\*\*([^*]+)\*\*)|(\*([^*]+)\*)|(?<![\w])(_([^_]+)_)(?![\w])|(`([^`]+)`)|(\[([^\]]+)\]\(([^)]+)\))/g;
   let last = 0;
   let match: RegExpExecArray | null;
   while ((match = re.exec(text))) {
