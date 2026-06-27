@@ -10,9 +10,9 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['src/**/*.ts'],
+    files: ['src/**/*.ts', 'tests/**/*.ts'],
     languageOptions: {
-      globals: { ...globals.browser, ...globals.webextensions },
+      globals: { ...globals.browser, ...globals.webextensions, ...globals.node },
     },
     rules: {
       '@typescript-eslint/no-unused-vars': [

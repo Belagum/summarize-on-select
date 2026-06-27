@@ -18,6 +18,6 @@
     "forceConsistentCasingInFileNames": true,
     "noEmit": true
   },
-  "include": ["src", "build.mjs", "scripts"],
+  "include": ["src", "tests", "build.mjs", "scripts"],
   "exclude": ["node_modules", "dist"]
 }
