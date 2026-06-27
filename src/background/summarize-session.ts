@@ -12,7 +12,7 @@ import { buildPrompts } from '../shared/prompt';
 import { SosError, classifyHttp, normalizeError } from '../shared/errors';
 import { createLogger, getLogText, envHeader } from '../shared/debuglog';
 import { startKeepalive } from './keepalive';
-import { originsFor, hasPermission } from './permissions';
+import { originsFor, hasPermission, isSecureCustomUrl } from './permissions';
 
 const log = createLogger('bg');
 
@@ -21,6 +21,7 @@ export function registerSessions(): void {
     if (port.name !== PORT_NAME) return;
 
     let current: AbortController | null = null;
+    let activeReqId = '';
     let stopKeepalive: (() => void) | null = null;
 
     const post = (msg: ServerMsg) => {
@@ -34,8 +35,9 @@ export function registerSessions(): void {
     port.onMessage.addListener((raw) => {
       const msg = raw as ClientMsg;
       if (msg.t === 'ping') post({ t: 'pong' });
-      else if (msg.t === 'abort') current?.abort();
-      else if (msg.t === 'start') void run(msg);
+      else if (msg.t === 'abort') {
+        if (msg.reqId === activeReqId) current?.abort();
+      } else if (msg.t === 'start') void run(msg);
     });
 
     port.onDisconnect.addListener(() => {
@@ -47,6 +49,7 @@ export function registerSessions(): void {
       current?.abort();
       const ac = new AbortController();
       current = ac;
+      activeReqId = msg.reqId;
       stopKeepalive?.();
       stopKeepalive = startKeepalive(port);
 
@@ -58,8 +61,13 @@ export function registerSessions(): void {
 
         const cfg = await getProviderConfig(msg.providerId);
         if (!cfg.apiKey) throw new SosError('no_key');
-        if (msg.providerId === 'custom' && !cfg.baseUrl?.trim()) {
-          throw new SosError('bad_request', 'Set a base URL for the custom provider in settings.');
+        if (msg.providerId === 'custom') {
+          if (!cfg.baseUrl?.trim()) {
+            throw new SosError('bad_request', 'Set a base URL for the custom provider in settings.');
+          }
+          if (!isSecureCustomUrl(cfg.baseUrl)) {
+            throw new SosError('bad_request', 'Use https (or http on localhost) for the custom endpoint.');
+          }
         }
         if (!(await hasPermission(originsFor(msg.providerId, cfg)))) {
           throw new SosError('no_permission');
@@ -99,18 +107,14 @@ export function registerSessions(): void {
         }
 
         post({ t: 'accepted', reqId: msg.reqId, modelLabel: spec.label });
-        let gotText = false;
+        let gotAny = false;
         for await (const d of adapter.parseStream(res, spec, ac.signal)) {
           if (ac.signal.aborted) return;
-          if (d.kind === 'reasoning') {
-            post({ t: 'reasoning', reqId: msg.reqId, value: d.value });
-          } else {
-            gotText = true;
-            post({ t: 'delta', reqId: msg.reqId, value: d.value });
-          }
+          gotAny = true;
+          post({ t: d.kind === 'reasoning' ? 'reasoning' : 'delta', reqId: msg.reqId, value: d.value });
         }
         if (ac.signal.aborted) return;
-        if (!gotText) throw new SosError('empty');
+        if (!gotAny) throw new SosError('empty');
         post({ t: 'done', reqId: msg.reqId });
         log('done');
       } catch (e) {
