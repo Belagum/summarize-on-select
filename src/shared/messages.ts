@@ -47,4 +47,4 @@ export type ServerMsg =
 /** Simple runtime messages (non-streaming), e.g. triggers fired from background. */
 export type RuntimeMsg =
   | { t: 'trigger-summarize'; source: 'hotkey' | 'context-menu' }
-  | { t: 'request-permission'; origins: string[] };
+  | { t: 'open-options' };
