@@ -111,11 +111,6 @@ function setupButton(enabled: boolean): void {
   }
 }
 
-browser.runtime.onMessage.addListener((raw: unknown) => {
-  const msg = raw as RuntimeMsg;
-  if (msg.t === 'trigger-summarize') trigger();
-});
-
 async function init(): Promise<void> {
   const settings = await getSettings();
   setLocale(settings.uiLanguage);
@@ -129,4 +124,13 @@ async function init(): Promise<void> {
   });
 }
 
-void init();
+// Guard against double-injection (static content script + on-demand executeScript).
+const sosWindow = window as Window & { __sosLoaded?: boolean };
+if (!sosWindow.__sosLoaded) {
+  sosWindow.__sosLoaded = true;
+  browser.runtime.onMessage.addListener((raw: unknown) => {
+    const msg = raw as RuntimeMsg;
+    if (msg.t === 'trigger-summarize') trigger();
+  });
+  void init();
+}
